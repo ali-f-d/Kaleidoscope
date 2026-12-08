@@ -9,6 +9,8 @@
 #include <memory>
 #include <memory_resource>
 #include <regex>
+#include <string>
+#include <utility>
 #include <vector>
 
 static int CurTok;
@@ -148,6 +150,58 @@ static std::unique_ptr<ExprAST> parseExpression() {
         return nullptr;
 
     return parseBinOpRHS(0, std::move(LHS));
+}
+
+/// prototype
+///     ::= id '(' id* ')'
+static std::unique_ptr<PrototypeAST> parsePrototype() {
+    if(CurTok != tok_identifier)
+        return logErrorP("Expected function name in prototype");
+
+    std::string fnName = IdentifierStr;
+    getNextToken();
+
+    if(CurTok != '(')
+        return logErrorP("Expected '(' in prototype");
+
+    // read the list of argument names
+    std::vector<std::string> argNames;
+    while (getNextToken() == tok_identifier)
+        argNames.push_back(IdentifierStr);
+    if(CurTok != ')')
+        logErrorP("Expected ')' in prototype");
+
+    getNextToken(); // eat )
+    
+    return std::make_unique<PrototypeAST>(fnName, argNames);
+}
+
+// definition ::= 'def' prototype expression
+static std::unique_ptr<FunctionAST> parseDefinition() {
+    getNextToken(); // eat 'def'
+    auto proto = parsePrototype();
+    if(!proto) return nullptr;
+
+    if(auto e = parseExpression())
+        return std::make_unique<FunctionAST>(std::move(proto), std::move(e));
+
+    return nullptr;
+}
+
+// external ::= 'extern' prototype
+static std::unique_ptr<PrototypeAST> parseExtern() {
+    getNextToken(); // eat 'extern'
+    return parsePrototype();
+}
+
+// toplevelexpr ::= expression
+static std::unique_ptr<FunctionAST> parseTopLevelExpr() {
+    if(auto e = parseExpression()) {
+        // make an anonymous proto
+        auto proto = std::make_unique<PrototypeAST>("__anon_expr", std::vector<std::string>());
+        return std::make_unique<FunctionAST>(std::move(proto), std::move(e));
+    }
+    return nullptr;
 }
 
 #endif // PARSER
