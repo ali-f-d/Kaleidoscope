@@ -62,7 +62,7 @@ static std::unique_ptr<ExprAST> parseIdentifierExpr() {
     if(CurTok != ')') {
         while(true) {
             if(auto arg = parseExpression())
-                args.push_back(arg);
+                args.push_back(std::move(arg));
             else
                 return nullptr;
 
