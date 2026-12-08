@@ -1,6 +1,9 @@
-#include<iostream>
+#include "parser.hpp"
 
 int main(int, char**){
-    std::cout << "Hello, from KalideoScope-LLVM!";
+    BinopPrecedence['<'] = 10;
+    BinopPrecedence['+'] = 20;
+    BinopPrecedence['-'] = 20;
+    BinopPrecedence['*'] = 40;
     return 0;
 }
