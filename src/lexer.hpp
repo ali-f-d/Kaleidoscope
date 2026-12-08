@@ -1,10 +1,11 @@
+#ifndef LEXER
+#define LEXER
+
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
 #include<string>
 
-#ifndef LEXER
-#define LEXER
 // lexer will return these enum values for defined tokens and [0-255] for other things
 enum Token {
     tok_eof = -1,
