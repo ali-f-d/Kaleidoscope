@@ -3,9 +3,12 @@
 
 #include"lexer.hpp"
 #include"ast.hpp"
+#include <cctype>
 #include <cstdio>
+#include <map>
 #include <memory>
 #include <memory_resource>
+#include <regex>
 #include <vector>
 
 static int CurTok;
@@ -27,7 +30,7 @@ std::unique_ptr<ExprAST> parseNumberExpr() {
     return std::move(result);
 }
 
-std::unique_ptr<ExprAST> parseExpression();
+static std::unique_ptr<ExprAST> parseExpression();
 
 /// parnexpr ::= '(' expression ')'
 std::unique_ptr<ExprAST> parseParenExpr() {
@@ -90,6 +93,61 @@ static std::unique_ptr<ExprAST> parsePrimary() {
         case '(':
             return parseParenExpr();
     }
+}
+
+static std::map<char, int> BinopPrecedence;
+
+// get the precedence of the pending binary operator token
+static int getTokPrecedence() {
+    if(!isascii(CurTok))
+        return -1;
+    
+    // check if it's a valid binary operator
+    int tokPrec = BinopPrecedence[CurTok];
+    if(tokPrec <= 0) return -1;
+    return tokPrec;
+}
+
+/// binoprhs
+///     ::= ('+' primary)*
+static std::unique_ptr<ExprAST> parseBinOpRHS(int exprPrec,
+                                              std::unique_ptr<ExprAST> LHS) {
+    while (true) {
+        int tokPrec = getTokPrecedence();
+
+        if(tokPrec < exprPrec)
+            return LHS;
+
+        int binOp = CurTok;
+        getNextToken(); // eat binop
+
+        // parse RHS
+        auto RHS = parsePrimary();
+        if(!RHS)
+            return nullptr;
+
+        int nextPrec = getTokPrecedence();
+        if(tokPrec < nextPrec) {
+            RHS = parseBinOpRHS(tokPrec+1, std::move(RHS));
+
+            if(!RHS)
+                return nullptr;
+        }
+        
+        // merge LHS/RHS
+        LHS = std::make_unique<BinaryExpAST>(binOp, std::move(LHS),
+            std::move(RHS));
+    }
+}
+
+/// expression
+///     ::= primary binoprhs
+static std::unique_ptr<ExprAST> parseExpression() {
+    auto LHS = parsePrimary();
+    if(!LHS)
+        return nullptr;
+
+    return parseBinOpRHS(0, std::move(LHS));
 }
 
 #endif // PARSER
