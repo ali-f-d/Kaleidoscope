@@ -3,15 +3,9 @@
 
 #include"lexer.hpp"
 #include"ast.hpp"
-#include <cctype>
-#include <cstdio>
+
 #include <map>
-#include <memory>
-#include <memory_resource>
-#include <regex>
-#include <string>
 #include <utility>
-#include <vector>
 
 static int CurTok;
 static int getNextToken() { return CurTok = gettok(); }

@@ -1,7 +1,6 @@
 #ifndef AST
 #define AST
 
-#include <algorithm>
 #include <memory>
 #include <string>
 #include <vector>

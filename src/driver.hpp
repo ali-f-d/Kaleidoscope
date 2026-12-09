@@ -3,7 +3,6 @@
 
 #include "lexer.hpp"
 #include "parser.hpp"
-#include <cstdio>
 
 
 static void handleDefinition() {
