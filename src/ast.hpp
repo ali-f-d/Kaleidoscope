@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "llvm/IR/DerivedTypes.h"
+#include "llvm/IR/LLVMContext.h"
 
 // base class for all expression nodes
 class ExprAST {
@@ -65,6 +66,7 @@ public:
     PrototypeAST(const std::string& name,
         std::vector<std::string> args) : name(name), args(std::move(args)) {}
 
+    llvm::Function* codegen();
     const std::string& getName() const { return name; }
 };
 
@@ -77,6 +79,8 @@ public:
     FunctionAST(std::unique_ptr<PrototypeAST> proto,
         std::unique_ptr<ExprAST> body)
         : proto(std::move(proto)), body(std::move(body)) {}
+
+    llvm::Function* codegen();
 };
  
 #endif
