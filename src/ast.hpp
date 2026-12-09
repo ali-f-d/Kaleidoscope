@@ -34,12 +34,12 @@ public:
 };
 
 // expression class for a binary operator
-class BinaryExpAST : public ExprAST {
+class BinaryExprAST : public ExprAST {
     char op;
     std::unique_ptr<ExprAST> LHS, RHS;
 
 public:
-    BinaryExpAST(char op, std::unique_ptr<ExprAST> LHS,
+    BinaryExprAST(char op, std::unique_ptr<ExprAST> LHS,
         std::unique_ptr<ExprAST> RHS)
         : op(op), LHS(std::move(LHS)), RHS(std::move(RHS)) { }
     llvm::Value* codegen() override;
