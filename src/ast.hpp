@@ -5,10 +5,13 @@
 #include <string>
 #include <vector>
 
+#include "llvm/IR/DerivedTypes.h"
+
 // base class for all expression nodes
 class ExprAST {
 public:
     virtual ~ExprAST() = default;
+    virtual llvm::Value* codegen() = 0;
 };
 
 // expression class for numeric literals
@@ -17,6 +20,7 @@ class NumberExprAST : public ExprAST {
 
 public:
     NumberExprAST(double val) : val(val) {};
+    llvm::Value* codegen() override;
 };
 
 // expression class for referencing a variable
@@ -25,6 +29,7 @@ class VariableExprAST : public ExprAST {
 
 public:
     VariableExprAST(const std::string& name) : name(name) {}
+    llvm::Value* codegen() override;
 };
 
 // expression class for a binary operator
@@ -36,6 +41,7 @@ public:
     BinaryExpAST(char op, std::unique_ptr<ExprAST> LHS,
         std::unique_ptr<ExprAST> RHS)
         : op(op), LHS(std::move(LHS)), RHS(std::move(RHS)) { }
+    llvm::Value* codegen() override;
 };
 
 // expression class for function calls
@@ -47,6 +53,7 @@ public:
     CallExprAST(const std::string& callee,
         std::vector<std::unique_ptr<ExprAST>> args)
         : callee(callee), args(std::move(args)) {}
+    llvm::Value* codegen() override;
 };
 
 // prototype of function
