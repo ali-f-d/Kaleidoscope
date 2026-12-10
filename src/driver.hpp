@@ -36,7 +36,7 @@ static void HandleDefinition() {
 }
 
 static void HandleExtern() {
-    if(auto protoAST = parsePrototype()) {
+    if(auto protoAST = parseExtern()) {
         if(auto fnIR = protoAST->codegen()) {
             fprintf(stderr, "Read extern: ");
             fnIR->print(llvm::errs());
