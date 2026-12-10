@@ -123,7 +123,7 @@ static std::unique_ptr<ExprAST> parseBinOpRHS(int exprPrec,
         }
         
         // merge LHS/RHS
-        LHS = std::make_unique<BinaryExpAST>(binOp, std::move(LHS),
+        LHS = std::make_unique<BinaryExprAST>(binOp, std::move(LHS),
             std::move(RHS));
     }
 }
