@@ -1,3 +1,6 @@
+#ifndef HELPER
+#define HELPER
+
 #include"ast.hpp"
 #include "llvm/IR/DerivedTypes.h"
 
@@ -13,3 +16,5 @@ llvm::Value* logErrorV(const char* str) {
     logError(str);
     return nullptr;
 }
+
+#endif // HELPER
