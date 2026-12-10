@@ -10,8 +10,14 @@ int main(int, char**){
     fprintf(stderr, "ready> ");
     getNextToken();
 
+    // make the module, which holds all the code.
+    initializeModule();
+
     // run the main interpreter loop
     MainLoop();
+
+    // print out all of the generated code.
+    TheModule->print(llvm::errs(), nullptr);
 
     return 0;
 }
